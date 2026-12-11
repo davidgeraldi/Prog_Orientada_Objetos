@@ -170,14 +170,56 @@ namespace balistica
 
         private void Form1_Paint(object sender, PaintEventArgs e)
         {
+            e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
+
+            int arenaWidth = ClientSize.Width - panelControls.Width;
+            int arenaHeight = ClientSize.Height;
+            float groundY = _launchOrigin.Y;
+
+            // Grade tecnica de referencia (1 divisao = 10 metros = 60 pixels)
+            int gridStep = (int)(10 * ScalePixelsPerMeter);
+            using (Pen gridPen = new Pen(Color.FromArgb(222, 229, 238), 1f))
+            {
+                for (int x = (int)_launchOrigin.X; x < arenaWidth; x += gridStep)
+                {
+                    e.Graphics.DrawLine(gridPen, x, 0, x, arenaHeight);
+                }
+                for (int y = (int)groundY; y > 0; y -= gridStep)
+                {
+                    e.Graphics.DrawLine(gridPen, 0, y, arenaWidth, y);
+                }
+            }
+
+            // Faixa do solo alinhada ao nivel zero do lancamento
+            if (groundY > 0 && groundY < arenaHeight)
+            {
+                using (SolidBrush groundBrush = new SolidBrush(Color.FromArgb(220, 232, 224)))
+                {
+                    e.Graphics.FillRectangle(groundBrush, 0, groundY, arenaWidth, arenaHeight - groundY);
+                }
+                using (Pen groundLinePen = new Pen(Color.FromArgb(16, 185, 129), 2.5f))
+                {
+                    e.Graphics.DrawLine(groundLinePen, 0, groundY, arenaWidth, groundY);
+                }
+            }
+
             // Desenha a linha da trajetoria percorrida pela bala
             if (_trajectoryPoints.Count > 1)
             {
-                e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
-                using (Pen pen = new Pen(Color.FromArgb(220, 20, 60), 2.5f))
+                using (Pen trajectoryPen = new Pen(Color.FromArgb(234, 88, 12), 3f))
                 {
-                    pen.DashStyle = DashStyle.Dash;
-                    e.Graphics.DrawCurve(pen, _trajectoryPoints.ToArray());
+                    trajectoryPen.DashStyle = DashStyle.Dash;
+                    e.Graphics.DrawCurve(trajectoryPen, _trajectoryPoints.ToArray());
+                }
+
+                // Pontos de marcacao ao longo da parabola
+                using (SolidBrush dotBrush = new SolidBrush(Color.FromArgb(234, 88, 12)))
+                {
+                    for (int i = 0; i < _trajectoryPoints.Count; i += 6)
+                    {
+                        PointF pt = _trajectoryPoints[i];
+                        e.Graphics.FillEllipse(dotBrush, pt.X - 3f, pt.Y - 3f, 6f, 6f);
+                    }
                 }
             }
         }

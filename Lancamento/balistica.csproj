@@ -38,4 +38,15 @@
     </PackageReference>
   </ItemGroup>
 
+		<PropertyGroup>
+			<OutputType>WinExe</OutputType>
+			<TargetFramework>net472</TargetFramework>
+			<RuntimeIdentifiers>win-x86;win-x64</RuntimeIdentifiers>
+			<Nullable>disable</Nullable>
+			<ImplicitUsings>disable</ImplicitUsings>
+			<GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+		</PropertyGroup>
+
+
+
 </Project>
